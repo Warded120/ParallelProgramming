@@ -3,7 +3,7 @@ package com.ivan.parallelprogramming.lab2;
 import java.util.Scanner;
 
 public class SynchronizationDemo {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws InterruptedException {
         Scanner sc = new Scanner(System.in);
         var i = 1;
         while (i != 0) {
@@ -133,7 +133,7 @@ public class SynchronizationDemo {
         }
     }
 
-    private static void test4() {
+    private static void test4() throws InterruptedException {
         // Test 4: Dual Counter with synchronized blocks
         System.out.println("\nTest 4: Dual Counter with synchronized blocks");
         DualSynchronizedCounter dualSynchronizedCounter = new DualSynchronizedCounter();
@@ -143,8 +143,11 @@ public class SynchronizationDemo {
                 for (int i = 0; i < 5; i++) {
                     dualSynchronizedCounter.increment1();
                     dualSynchronizedCounter.increment2();
-                    System.out.println("Thread 7 - Counter1: " + dualSynchronizedCounter.value1() +
-                            ", Counter2: " + dualSynchronizedCounter.value2());
+                    int c1 = dualSynchronizedCounter.value1();
+                    int c2 = dualSynchronizedCounter.value2();
+                    System.out.println("Thread 8 - Counter1: " + c1 +
+                            ", Counter2: " + c2);
+                    Thread.sleep(100);
                 }
             } catch (InterruptedException e) {
                 e.printStackTrace();
@@ -154,10 +157,13 @@ public class SynchronizationDemo {
         Thread thread8 = new Thread(() -> {
             try {
                 for (int i = 0; i < 5; i++) {
+                    Thread.sleep(150);
                     dualSynchronizedCounter.increment1();
                     dualSynchronizedCounter.increment2();
-                    System.out.println("Thread 8 - Counter1: " + dualSynchronizedCounter.value1() +
-                            ", Counter2: " + dualSynchronizedCounter.value2());
+                    int c1 = dualSynchronizedCounter.value1();
+                    int c2 = dualSynchronizedCounter.value2();
+                    System.out.println("Thread 8 - Counter1: " + c1 +
+                            ", Counter2: " + c2);
                 }
             } catch (InterruptedException e) {
                 e.printStackTrace();
