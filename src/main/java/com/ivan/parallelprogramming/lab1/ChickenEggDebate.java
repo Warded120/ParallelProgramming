@@ -1,15 +1,17 @@
 package com.ivan.parallelprogramming.lab1;
 
+import static com.ivan.parallelprogramming.lab1.LogUtils.log;
+
 public class ChickenEggDebate {
     static class ChickenThread extends Thread {
         public void run() {
             try {
                 for (int i = 0; i < 5; i++) {
-                    System.out.println("Chicken is first");
-                    Thread.sleep(1000);
+                    log("Chicken is first");
+                    Thread.sleep(randomMillis());
                 }
             } catch (InterruptedException e) {
-                System.out.println("Chicken thread has been interrupted");
+                log("Chicken thread has been interrupted");
             }
         }
     }
@@ -18,12 +20,16 @@ public class ChickenEggDebate {
         public void run() {
             try {
                 for (int i = 0; i < 5; i++) {
-                    System.out.println("Egg is first");
-                    Thread.sleep(1000);
+                    log("Egg is first");
+                    Thread.sleep(randomMillis());
                 }
             } catch (InterruptedException e) {
-                System.out.println("Egg thread has been interrupted");
+                log("Egg thread has been interrupted");
             }
         }
+    }
+
+    private static long randomMillis() {
+        return  (long) (Math.random() * 1000);
     }
 }

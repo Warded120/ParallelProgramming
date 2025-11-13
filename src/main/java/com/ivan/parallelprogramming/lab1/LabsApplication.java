@@ -1,38 +1,43 @@
 package com.ivan.parallelprogramming.lab1;
 
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
+import static com.ivan.parallelprogramming.lab1.LogUtils.log;
 
-@SpringBootApplication
 public class LabsApplication {
 
     public static void main(String[] args) throws InterruptedException {
-        SpringApplication.run(LabsApplication.class, args);
+        Thread eggThread;
+        ChickenEggDebate.ChickenThread chickenThread;
+        for (int i = 0; i < 10; i++) {
+            log("\n---------- Start ----------");
+            // Thread
+            chickenThread = new ChickenEggDebate.ChickenThread();
+            chickenThread.setName("Chicken Thread");
 
-        // Thread
-        ChickenEggDebate.ChickenThread chickenThread = new ChickenEggDebate.ChickenThread();
-        chickenThread.setName("Chicken Thread");
+            // Runnable
+            eggThread = new Thread(new ChickenEggDebate.EggThread(), "Egg Thread");
 
-        // Runnable
-        Thread eggThread = new Thread(new ChickenEggDebate.EggThread(), "Egg Thread");
+            log("Chicken Thread ID: " + chickenThread.getId());
+            log("Chicken Thread name: " + chickenThread.getName());
+            log("Egg Thread ID: " + eggThread.getId());
+            log("Egg Thread name: " + eggThread.getName());
 
-        System.out.println("Chicken Thread ID: " + chickenThread.getId());
-        System.out.println("Chicken Thread name: " + chickenThread.getName());
-        System.out.println("Egg Thread ID: " + eggThread.getId());
-        System.out.println("Egg Thread name: " + eggThread.getName());
+            Thread.sleep(1000);
 
-        Thread.sleep(1000);
-        System.out.println("\n---------- Start ----------");
-        chickenThread.start();
-        eggThread.start();
+            log("\n---------- Start ----------");
+            chickenThread.start();
+            eggThread.start();
 
-        try {
-            chickenThread.join();
-            eggThread.join();
-
-            System.out.println("End");
-        } catch (InterruptedException e) {
-            System.out.println("Main Thread has been interrupted");
+            try {
+                chickenThread.join();
+                if (eggThread.isAlive()) {//this is a tiny gap when eggThread isAlive but after this line it finishes
+                    eggThread.join();
+                    log("End: The winner is: " + eggThread.getName());
+                } else {
+                    log("End: The winner is: " + chickenThread.getName());
+                }
+            } catch (InterruptedException e) {
+                log("Main Thread has been interrupted");
+            }
         }
     }
 }

@@ -27,8 +27,8 @@ public class DeadlockDemo {
 
     // Клас з розв'язанням через захищене призупинення
     static class ConflictResolved {
+        private static final Object SHARED_LOCK = new Object();
         private final String name;
-        private boolean ready = true;
 
         public ConflictResolved(String name) {
             this.name = name;
@@ -39,33 +39,16 @@ public class DeadlockDemo {
         }
 
         public void bow(ConflictResolved bower) {
-            synchronized(this) {
+            synchronized(SHARED_LOCK) {
                 System.out.format("%s: %s пропускає мене!%n",
                         this.name, bower.getName());
-            }
-
-            // Захищене призупинення: чекаємо поки інший об'єкт буде готовий
-            synchronized(bower) {
-                while (!bower.ready) {
-                    try {
-                        System.out.format("%s: чекаю на %s...%n",
-                                this.name, bower.getName());
-                        bower.wait();
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
-                        return;
-                    }
-                }
                 bower.bowBack(this);
             }
         }
 
         private void bowBack(ConflictResolved bower) {
-            ready = false;
             System.out.format("%s: %s пропускає мене у відповідь!%n",
                     this.name, bower.getName());
-            ready = true;
-            notifyAll();
         }
     }
 
@@ -76,24 +59,22 @@ public class DeadlockDemo {
         final Conflict alphonse = new Conflict("Альфонс");
         final Conflict gaston = new Conflict("Гастон");
 
-        Thread t1 = new Thread(() -> {
-            alphonse.bow(gaston);
-        });
+        Thread t1 = new Thread(() -> alphonse.bow(gaston));
+        Thread t2 = new Thread(() -> gaston.bow(alphonse));
 
-        Thread t2 = new Thread(() -> {
-            gaston.bow(alphonse);
-        });
+        t1.setDaemon(true);
+        t2.setDaemon(true);
 
         t1.start();
         t2.start();
 
-        // Чекаємо 3 секунди, щоб побачити deadlock
         try {
             Thread.sleep(3000);
         } catch (InterruptedException e) {
             e.printStackTrace();
         }
 
+        //Optional
         t1.interrupt();
         t2.interrupt();
     }
