@@ -13,10 +13,10 @@ public class LockDemo {
             boolean locked = false;
             try {
                 // Try to acquire the lock with a timeout of 10 seconds
-                locked = lock.tryLock(10, TimeUnit.SECONDS);
+                locked = lock.tryLock(1, TimeUnit.SECONDS);
                 if (locked) {
                     int a;
-                    Thread.sleep(150);
+                    Thread.sleep(150*10);
                     a = c;
                     a++;
                     c = a;
@@ -46,7 +46,7 @@ public class LockDemo {
                     counter.increment();
                     System.out.println(Thread.currentThread().getName() + " - Counter value: " + counter.value());
                     // Small delay to allow the other thread to get the lock
-                    Thread.sleep(50);
+                    Thread.sleep(50*10);
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                     System.out.println("Thread 1 was interrupted");
