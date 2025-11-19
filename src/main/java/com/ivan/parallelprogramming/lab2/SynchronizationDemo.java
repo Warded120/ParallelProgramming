@@ -143,11 +143,9 @@ public class SynchronizationDemo {
                 for (int i = 0; i < 5; i++) {
                     dualSynchronizedCounter.increment1();
                     dualSynchronizedCounter.increment2();
-                    int c1 = dualSynchronizedCounter.value1();
-                    int c2 = dualSynchronizedCounter.value2();
-                    System.out.println("Thread 8 - Counter1: " + c1 +
-                            ", Counter2: " + c2);
-                    Thread.sleep(100);
+                    System.out.println("Thread 7 - Counter1: " + dualSynchronizedCounter.value1());
+                    System.out.println("Thread 7 - Counter2: " + dualSynchronizedCounter.value2());
+                    Thread.sleep(310);
                 }
             } catch (InterruptedException e) {
                 e.printStackTrace();
@@ -157,13 +155,11 @@ public class SynchronizationDemo {
         Thread thread8 = new Thread(() -> {
             try {
                 for (int i = 0; i < 5; i++) {
-                    Thread.sleep(150);
+                    Thread.sleep(310);
                     dualSynchronizedCounter.increment1();
                     dualSynchronizedCounter.increment2();
-                    int c1 = dualSynchronizedCounter.value1();
-                    int c2 = dualSynchronizedCounter.value2();
-                    System.out.println("Thread 8 - Counter1: " + c1 +
-                            ", Counter2: " + c2);
+                    System.out.println("Thread 8 - Counter1: " + dualSynchronizedCounter.value1());
+                    System.out.println("Thread 8 - Counter2: " + dualSynchronizedCounter.value2());
                 }
             } catch (InterruptedException e) {
                 e.printStackTrace();
