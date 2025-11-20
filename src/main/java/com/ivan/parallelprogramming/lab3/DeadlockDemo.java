@@ -1,5 +1,7 @@
 package com.ivan.parallelprogramming.lab3;
 
+import java.util.concurrent.atomic.AtomicBoolean;
+
 public class DeadlockDemo {
 
     static class Conflict {
@@ -27,60 +29,43 @@ public class DeadlockDemo {
 
     static class ConflictResolved {
         private final String name;
-        private final int id;
-        private static int nextId = 0;
+        private static boolean busy = false;
+        private static int stage = 0; // 0 = A починає, 1 = B відповідає, 2 = B починає, 3 = A відповідає
 
         public ConflictResolved(String name) {
             this.name = name;
-            synchronized (ConflictResolved.class) {
-                this.id = nextId++;
-            }
         }
 
         public String getName() {
             return this.name;
         }
 
-        public void bow(ConflictResolved bower) {
-            ConflictResolved first = this.id < bower.id ? this : bower;
-            ConflictResolved second = this.id < bower.id ? bower : this;
-
-            synchronized (first) {
-                synchronized (second) {
-                    System.out.format("%s: %s пропускає мене!%n", this.name, bower.getName());
-
-                    // Now we can safely call synchronized bowBack
-                    // because we already hold both locks
-                    if (this.id < bower.id) {
-                        bower.bowBack(this);
-                    } else {
-                        bower.bowBack(this);
-                    }
+        public synchronized void bow(ConflictResolved bower) {
+            try {
+                while (!((stage == 0 && this.name.equals("A")) || (stage == 2 && this.name.equals("B")))) {
+                    wait();
                 }
-            }
-        }
-        //        public synchronized void bow(ConflictResolved bower) {
-//            // Mark as busy
-//            isBusy = true;
-//            System.out.format("%s: %s пропускає мене!%n", this.name, bower.getName());
-//
-//            // Check if the other is busy
-//            while (bower.isBusy) {
-//                // Release the lock and wait
-//                try {
-//                    wait(1000); // Wait for 100ms
-//                } catch (InterruptedException e) {
-//                    Thread.currentThread().interrupt();
-//                }
-//            }
-//
-//            bower.bowBack(this);
-//            isBusy = false; // Mark as not busy
-//            notifyAll(); // Notify waiting threads
-//        }
 
-        public synchronized void bowBack(ConflictResolved bower) {
+                busy = true;
+                System.out.format("%s: пропускає мене %s!%n", this.name, bower.getName());
+                Thread.sleep(150);
+
+                bower.bowBack(this);
+
+                busy = false;
+                stage++;
+                notifyAll();
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+
+        }
+
+        public synchronized void bowBack(ConflictResolved bower) throws InterruptedException {
             System.out.format("%s: %s пропускає мене у відповідь!%n", this.name, bower.getName());
+            Thread.sleep(150);
+            stage++;
+            notifyAll();
         }
     }
 
@@ -113,51 +98,42 @@ public class DeadlockDemo {
     public static void demonstrateResolution() {
         System.out.println("\n----- РОЗВ'ЯЗАННЯ ЧЕРЕЗ ЗАХИЩЕНЕ ПРИЗУПИНЕННЯ -----");
 
-        final ConflictResolved alphonse = new ConflictResolved("Альфонс");
-        final ConflictResolved gaston = new ConflictResolved("Гастон");
+        Conflict conflict1 = new Conflict("A");
+        Conflict conflict2 = new Conflict("B");
 
-        Thread t1 = new Thread(() -> {
-            alphonse.bow(gaston);
-        });
-
+        Thread t1 = new Thread(() -> conflict1.bow(conflict2));
         Thread t2 = new Thread(() -> {
-            gaston.bow(alphonse);
+            try {
+                conflict2.bow(conflict1);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
         });
 
         t1.start();
         t2.start();
-
-        try {
-            t1.join();
-            t2.join();
-            System.out.println("Обидва потоки завершилися без deadlock.");
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
     }
 
     public static void main(String[] args) {
-        // Спочатку демонструємо deadlock
-        demonstrateDeadlock();
+        //demonstrateDeadlock();
 
-        // Потім показуємо розв'язання
-        try {
-            Thread.sleep(1000);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
+//        try {
+//            Thread.sleep(1000);
+//        } catch (InterruptedException e) {
+//            e.printStackTrace();
+//        }
 
         demonstrateResolution();
 
-        System.out.println("----- АНАЛІЗ -----");
-        System.out.println("1. У першому випадку виникає deadlock, тому що:");
-        System.out.println("   - Потік 1 блокує Альфонса і чекає на Гастона");
-        System.out.println("   - Потік 2 блокує Гастона і чекає на Альфонса");
-        System.out.println("   - Обидва потоки чекають один одного нескінченно");
-        System.out.println("\n2. У другому випадку deadlock уникається завдяки:");
-        System.out.println("   - Розділенню критичних секцій");
-        System.out.println("   - Використанню wait()/notify() для координації");
-        System.out.println("   - Перевірці стану ready перед виконанням bowBack");
-        System.out.println("   - Звільненню блокування під час очікування");
+//        System.out.println("----- АНАЛІЗ -----");
+//        System.out.println("1. У першому випадку виникає deadlock, тому що:");
+//        System.out.println("   - Потік 1 блокує Альфонса і чекає на Гастона");
+//        System.out.println("   - Потік 2 блокує Гастона і чекає на Альфонса");
+//        System.out.println("   - Обидва потоки чекають один одного нескінченно");
+//        System.out.println("\n2. У другому випадку deadlock уникається завдяки:");
+//        System.out.println("   - Розділенню критичних секцій");
+//        System.out.println("   - Використанню wait()/notify() для координації");
+//        System.out.println("   - Перевірці стану ready перед виконанням bowBack");
+//        System.out.println("   - Звільненню блокування під час очікування");
     }
 }
