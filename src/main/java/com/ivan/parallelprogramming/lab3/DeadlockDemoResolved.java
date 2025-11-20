@@ -5,7 +5,6 @@ public class DeadlockDemoResolved {
     static class ConflictResolved {
         private final String name;
         private static boolean busy = false;
-        private static int stage = 0; // 0 = A починає, 1 = B відповідає, 2 = B починає, 3 = A відповідає
 
         public ConflictResolved(String name) {
             this.name = name;
@@ -18,7 +17,7 @@ public class DeadlockDemoResolved {
         public synchronized void bow(ConflictResolved bower) {
             try {
                 while (busy) {
-                    //wait();
+                    wait();
                 }
 
                 busy = true;
@@ -28,7 +27,6 @@ public class DeadlockDemoResolved {
                 bower.bowBack(this);
 
                 busy = false;
-                stage++;
                 notifyAll();
             } catch (InterruptedException e) {
                 e.printStackTrace();
@@ -39,7 +37,6 @@ public class DeadlockDemoResolved {
         public synchronized void bowBack(ConflictResolved bower) throws InterruptedException {
             System.out.format("%s: %s пропускає мене у відповідь!%n", this.name, bower.getName());
             Thread.sleep(150);
-            stage++;
             notifyAll();
         }
     }
